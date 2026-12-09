@@ -5,9 +5,9 @@
   },
   "id": "sfj3861.gddual",
   "name": "GD Dual",
-  "version": "v0.1.0-exp.1",
+  "version": "v0.2.0-exp.1",
   "developer": "Sfj3861",
-  "description": "Private experimental dual-view rendering proof of concept for Geometry Dash on Android.",
+  "description": "Experimental duplicate live gameplay view for Geometry Dash on Android.",
   "tags": [
     "utility",
     "enhancement"
