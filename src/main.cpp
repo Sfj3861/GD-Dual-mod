@@ -1,6 +1,7 @@
 #include <Geode/Geode.hpp>
 #include <Geode/modify/MenuLayer.hpp>
 #include <Geode/modify/PlayLayer.hpp>
+#include <algorithm>
 
 using namespace geode::prelude;
 
@@ -85,6 +86,7 @@ class $modify(GDDualPlayLayer, PlayLayer) {
 
         m_fields->m_container = CCNode::create();
         m_fields->m_container->setContentSize(panelSize);
+        m_fields->m_container->setAnchorPoint({0.f, 0.f});
         m_fields->m_container->setPosition({
             12.f, winSize.height - panelSize.height - 12.f
         });
@@ -93,6 +95,8 @@ class $modify(GDDualPlayLayer, PlayLayer) {
 
         auto background = CCLayerColor::create({18, 22, 30, 235});
         background->setContentSize(panelSize);
+        background->setAnchorPoint({0.f, 0.f});
+        background->setPosition({0.f, 0.f});
         m_fields->m_container->addChild(background, 0);
 
         m_fields->m_renderTo->setPosition({
