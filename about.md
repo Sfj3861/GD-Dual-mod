@@ -1,7 +1,9 @@
-# GD Dual — Experimental
+# GD Dual — EXP-02
 
-GD Dual is a private Android-first research project exploring whether Geometry Dash can display an original level view and an alternate visual representation at the same time.
+A private experimental Geode mod for Geometry Dash Android 2.2091 and Geode 6.0.0 or newer.
 
-The first milestone is only a build and UI smoke test. Dual rendering, alternate level loading, and recording are not implemented yet.
+The current experiment adds a small second live view of the running game. It uses a Cocos2d render texture to duplicate the current scene while keeping one PlayLayer and one gameplay simulation.
 
-The project aims for a measured minimum of 90 FPS on the target device, but no performance guarantee is made before real-device profiling.
+This is an early proof of concept, not the final side-by-side dual layout. Both views are identical. Alternate level loading, layout profiles, recording, and performance targets remain future work.
+
+The 90 FPS figure is a target to benchmark, not a guarantee.
