@@ -1,7 +1,7 @@
 {
-  "geode": "6.0.0-alpha.1",
+  "geode": "6.0.0",
   "gd": {
-    "android": "*"
+    "android": "2.2091"
   },
   "id": "sfj3861.gddual",
   "name": "GD Dual",
