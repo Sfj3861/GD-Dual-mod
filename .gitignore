@@ -1,0 +1,16 @@
+build/
+build-*/
+cmake-build-*/
+.cache/
+.vscode/
+.idea/
+.vs/
+*.so
+*.dll
+*.dylib
+*.o
+*.obj
+*.a
+*.lib
+*.geode
+.DS_Store
