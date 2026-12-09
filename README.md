@@ -1,41 +1,38 @@
 # GD Dual
 
-Private experimental Geometry Dash / Geode project, targeting Android first.
+Experimental Geometry Dash / Geode project targeting Android.
 
-## Current milestone: EXP-01
+## Current milestone: EXP-02 — duplicate live view
 
-This first commit is a minimal Geode project scaffold. It adds a **DUAL** button to the main menu and opens an informational popup.
+The mod adds a VIEW 2 panel while a level is running. It captures the current scene into a Cocos2d render texture and displays that image as a second, continuously refreshed view.
 
-It does **not** implement:
-- a second Geometry Dash instance;
-- a second level renderer;
-- alternate level loading or ID mapping;
-- screen recording;
-- FPS unlocking or FPS guarantees.
+Both views show the same level, same player, same attempt and same simulation. This is a visual duplication proof of concept; it does not create a second PlayLayer or an independent game simulation.
 
-Those features are intentionally not claimed as working until their technical feasibility has been tested.
+## Current limitations
 
-## Architecture being investigated
+- The second view is currently a small picture-in-picture panel, not the final side-by-side layout.
+- Both views are identical. Alternate level IDs, ULDM/shitty layouts and per-level profiles are not implemented.
+- The capture currently includes the visible game scene, not a separately isolated gameplay-only layer.
+- Screen recording, completion blocking and performance tuning are not implemented.
+- A 90 FPS minimum is a performance target to measure, not a guarantee.
 
-Preferred direction: one Geometry Dash process and one gameplay simulation, with a secondary visual representation for the alternate layout. This should avoid the cost and synchronization problems of running two complete game instances.
+## Architecture
 
-The first technical research milestone is to establish whether the Android build of the targeted Geode/Geometry Dash combination can safely render a second view or render texture without interfering with the original scene.
+One Geometry Dash process and one PlayLayer are used. The secondary view is produced with CCRenderTexture, refreshed from the running scene, then displayed as a sprite. The preview panel is hidden during capture to prevent recursive feedback.
+
+This deliberately avoids running two complete Geometry Dash simulations.
 
 ## Build
 
 Use the Geode CLI and Android NDK:
 
-```sh
-geode sdk install-binaries -p android64
-geode build -p android64
-```
+    geode sdk install-binaries -p android64
+    geode build -p android64
 
-The packaged `.geode` file should be produced in the Android build directory. Install it through the normal Geode mod installation workflow.
+The packaged .geode file should be produced in the Android build directory. Install it through Geode's normal mod installation workflow.
 
-## Compatibility warning
+## Target
 
-The manifest currently uses an Android GD wildcard because the exact version string supplied during planning ("2.291") has not yet been verified against a published Geode SDK/bindings target. A wildcard is not proof of compatibility. Before installing, verify the actual Geometry Dash version and matching Geode release. The SDK target in `mod.json` must also match the installed Geode SDK used to build the mod.
-
-## Performance target
-
-The project target is to keep gameplay at or above 90 FPS on the target tablet when possible, with FPS unlocking enabled. This is a measurement goal, not a guarantee. Performance must be benchmarked against the unmodified game using the same level, device state, and refresh-rate settings.
+- Geometry Dash Android: 2.2091
+- Geode: 6.0.0 or newer
+- Build target: Android64
