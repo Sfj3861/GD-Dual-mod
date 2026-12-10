@@ -1,13 +1,13 @@
 {
-  "geode": "6.0.0",
+  "geode": "v6.0.0",
   "gd": {
     "android": "2.2091"
   },
   "id": "sfj3861.gddual",
   "name": "GD Dual",
-  "version": "v0.2.0-exp.3",
+  "version": "v0.2.0-dev.1",
   "developer": "Sfj3861",
-  "description": "Experimental duplicate live gameplay view for Geometry Dash on Android.",
+  "description": "Experimental split-screen duplicate gameplay view for Geometry Dash on Android.",
   "tags": [
     "utility",
     "enhancement"
@@ -15,7 +15,13 @@
   "settings": {
     "enabled": {
       "name": "Enable GD Dual",
-      "description": "Master switch for the experimental prototype.",
+      "description": "Master switch for GD Dual.",
+      "type": "bool",
+      "default": true
+    },
+    "second_view": {
+      "name": "Enable second view",
+      "description": "Show the side-by-side gameplay layout.",
       "type": "bool",
       "default": true
     }
