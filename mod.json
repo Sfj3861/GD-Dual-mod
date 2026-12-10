@@ -1,11 +1,11 @@
 {
-  "geode": "v6.0.0",
+  "geode": "6.0.0",
   "gd": {
     "android": "2.2091"
   },
   "id": "sfj3861.gddual",
   "name": "GD Dual",
-  "version": "v0.2.0-exp.2",
+  "version": "v0.2.0-exp.3",
   "developer": "Sfj3861",
   "description": "Experimental duplicate live gameplay view for Geometry Dash on Android.",
   "tags": [
