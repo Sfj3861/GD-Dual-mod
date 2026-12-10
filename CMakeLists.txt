@@ -3,7 +3,7 @@ set(CMAKE_CXX_STANDARD 23)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_VISIBILITY_PRESET hidden)
 
-project(GDDual VERSION 0.1.0)
+project(GDDual VERSION 0.2.0)
 
 file(GLOB_RECURSE SOURCES CONFIGURE_DEPENDS src/*.cpp)
 
@@ -14,4 +14,10 @@ if (NOT DEFINED ENV{GEODE_SDK})
 endif()
 
 add_subdirectory($ENV{GEODE_SDK} ${CMAKE_CURRENT_BINARY_DIR}/geode)
+
+# mod.json intentionally uses v6.0.0; Geode 6's SDK exports 6.0.0.
+if (DEFINED GEODE_VERSION_FULL AND NOT GEODE_VERSION_FULL MATCHES "^v")
+    set(GEODE_VERSION_FULL "v${GEODE_VERSION_FULL}")
+endif()
+
 setup_geode_mod(${PROJECT_NAME})
