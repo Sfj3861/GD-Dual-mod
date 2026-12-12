@@ -24,6 +24,22 @@
       "description": "Show the side-by-side gameplay layout.",
       "type": "bool",
       "default": true
+    },
+    "source_level_id": {
+      "name": "Source level ID",
+      "description": "Open the alternate view when this level ID is loaded.",
+      "type": "int",
+      "default": 194204,
+      "min": 1,
+      "max": 2147483647
+    },
+    "alternate_level_id": {
+      "name": "Alternate level ID",
+      "description": "Level ID to load for the left view.",
+      "type": "int",
+      "default": 309294,
+      "min": 1,
+      "max": 2147483647
     }
   }
 }
