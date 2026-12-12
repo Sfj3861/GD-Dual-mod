@@ -15,6 +15,14 @@ Mod experimental para recrear en Android el funcionamiento de ClonerHack: dos ni
 - La muerte o finalizacion de una partida no fuerza la de la otra.
 - Hasta 30 parejas de IDs configurables.
 
+
+## Alcance de la division de pantalla
+La division debe aplicarse a **todo Geometry Dash desde que se abre la aplicacion**, no solamente durante un nivel. Debe seguir activa al navegar por el menu principal, listas de niveles, buscadores, perfiles, tiendas, ajustes y pantallas de pausa o resultados, siempre que esas pantallas formen parte del juego.
+
+No se debe implementar como una division dibujada dentro del area de un nivel ni como un elemento que solo aparezca al entrar en `PlayLayer`. La presentacion dual pertenece al nivel general de la aplicacion/juego. La interfaz de cada pantalla debe reorganizarse para los dos paneles y conservar controles utilizables. Al cargar un nivel, cada panel pasa a mostrar su propia partida independiente.
+
+Esto es un requisito de diseño pendiente, no una funcion que la version actual ya cumpla.
+
 ## Estado real
 **La funcionalidad principal todavia no esta implementada.** Esta rama no debe considerarse una version jugable de GD Dual.
 
