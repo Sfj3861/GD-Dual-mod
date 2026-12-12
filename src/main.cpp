@@ -45,6 +45,63 @@ $on_mod(Loaded) {
     }
 }
 
+class GDDualLevelLoader : public CCNode, public LevelDownloadDelegate {
+public:
+    static GDDualLevelLoader* create(int levelID) {
+        auto ret = new GDDualLevelLoader();
+        if (ret->init(levelID)) {
+            ret->autorelease();
+            return ret;
+        }
+        delete ret;
+        return nullptr;
+    }
+
+    ~GDDualLevelLoader() override {
+        auto manager = GameLevelManager::sharedState();
+        if (manager && manager->m_levelDownloadDelegate == this) {
+            manager->m_levelDownloadDelegate = m_previousDelegate;
+        }
+        if (m_loadedLevel) m_loadedLevel->release();
+    }
+
+    void levelDownloadFinished(GJGameLevel* level) override {
+        if (!level) {
+            log::error("GD Dual: alternate level download returned no level.");
+            return;
+        }
+        if (m_loadedLevel) m_loadedLevel->release();
+        m_loadedLevel = level;
+        m_loadedLevel->retain();
+        log::info("GD Dual: alternate level {} downloaded successfully ({}).",
+            m_requestedLevelID, level->m_levelName);
+        // This stage fetches and caches the alternate data. It does not yet
+        // create a second PlayLayer or replace the active gameplay scene.
+    }
+
+    void levelDownloadFailed(int response) override {
+        log::error("GD Dual: could not download alternate level {} (response {}).",
+            m_requestedLevelID, response);
+    }
+
+private:
+    int m_requestedLevelID = 0;
+    LevelDownloadDelegate* m_previousDelegate = nullptr;
+    GJGameLevel* m_loadedLevel = nullptr;
+
+    bool init(int levelID) {
+        if (!CCNode::init() || levelID <= 0) return false;
+        m_requestedLevelID = levelID;
+        auto manager = GameLevelManager::sharedState();
+        if (!manager) return false;
+        m_previousDelegate = manager->m_levelDownloadDelegate;
+        manager->m_levelDownloadDelegate = this;
+        manager->downloadLevel(levelID, false, 0);
+        log::info("GD Dual: requesting alternate level {}.", levelID);
+        return true;
+    }
+};
+
 class $modify(GDDualPlayLayer, PlayLayer) {
     struct Fields {
         CCRenderTexture* renderTexture = nullptr;
@@ -52,6 +109,8 @@ class $modify(GDDualPlayLayer, PlayLayer) {
         CCSprite* rightView = nullptr;
         CCNode* overlay = nullptr;
         CCSize capturedSize = { 0.f, 0.f };
+        GDDualLevelLoader* levelLoader = nullptr;
+        bool alternateRequested = false;
 
         ~Fields() {
             if (renderTexture) {
@@ -75,6 +134,22 @@ class $modify(GDDualPlayLayer, PlayLayer) {
         if (winSize.width <= 0.f || winSize.height <= 0.f) return;
 
         logDisplaySize(winSize, "gameplay");
+
+        // Match by level ID, independent of how the level was opened.
+        const int sourceID = mod->getSettingValue<int>("source_level_id");
+        const int alternateID = mod->getSettingValue<int>("alternate_level_id");
+        if (!m_fields->alternateRequested && m_level &&
+            sourceID > 0 && alternateID > 0 &&
+            m_level->m_levelID == sourceID) {
+            m_fields->alternateRequested = true;
+            m_fields->levelLoader = GDDualLevelLoader::create(alternateID);
+            if (m_fields->levelLoader) {
+                this->getParent()->addChild(m_fields->levelLoader);
+                log::info("GD Dual: source level {} matched; alternate ID {} requested.",
+                    sourceID, alternateID);
+            }
+        }
+
         if (!createDualPresentation(winSize)) return;
 
         this->getParent()->addChild(m_fields->overlay);
