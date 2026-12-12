@@ -7,38 +7,520 @@
   "name": "GD Dual",
   "version": "v0.2.0-beta.1",
   "developer": "Sfj3861",
-  "description": "Experimental split-screen duplicate gameplay view for Geometry Dash on Android.",
+  "description": "Mod experimental de Geometry Dash para Android.",
   "tags": [
     "utility",
     "enhancement"
   ],
   "settings": {
-    "enabled": {
-      "name": "Enable GD Dual",
-      "description": "Master switch for GD Dual.",
+    "activate": {
+      "name": "Activar",
+      "description": "Activa o desactiva todas las funciones de GD Dual.",
       "type": "bool",
       "default": true
     },
     "second_view": {
-      "name": "Enable second view",
-      "description": "Show the side-by-side gameplay layout.",
+      "name": "Mostrar segunda pantalla",
+      "description": "Muestra la division de pantalla.",
       "type": "bool",
       "default": true
     },
-    "source_level_id": {
-      "name": "Source level ID",
-      "description": "Open the alternate view when this level ID is loaded.",
+    "left_touch_only": {
+      "name": "Solo pantalla izquierda",
+      "description": "Permite controlar unicamente la pantalla izquierda.",
+      "type": "bool",
+      "default": false
+    },
+    "alternate_touch": {
+      "name": "Alternar pantallas",
+      "description": "Alterna la pantalla que recibe las pulsaciones.",
+      "type": "bool",
+      "default": false
+    },
+    "send_to_both": {
+      "name": "Enviar acciones a ambas",
+      "description": "Envia las pulsaciones a las dos partidas.",
+      "type": "bool",
+      "default": false
+    },
+    "origen_01": {
+      "name": "Pareja 1 - ID de origen",
+      "description": "ID del nivel que activa esta pareja.",
       "type": "int",
-      "default": 194204,
-      "min": 1,
+      "default": 12345,
+      "min": 0,
       "max": 2147483647
     },
-    "alternate_level_id": {
-      "name": "Alternate level ID",
-      "description": "Level ID to load for the left view.",
+    "alternativa_01": {
+      "name": "Pareja 1 - ID alternativa",
+      "description": "ID del nivel que se mostrara en la pantalla izquierda.",
       "type": "int",
-      "default": 309294,
-      "min": 1,
+      "default": 67890,
+      "min": 0,
+      "max": 2147483647
+    },
+    "origen_02": {
+      "name": "Pareja 2 - ID de origen",
+      "description": "ID del nivel que activa esta pareja.",
+      "type": "int",
+      "default": 0,
+      "min": 0,
+      "max": 2147483647
+    },
+    "alternativa_02": {
+      "name": "Pareja 2 - ID alternativa",
+      "description": "ID del nivel que se mostrara en la pantalla izquierda.",
+      "type": "int",
+      "default": 0,
+      "min": 0,
+      "max": 2147483647
+    },
+    "origen_03": {
+      "name": "Pareja 3 - ID de origen",
+      "description": "ID del nivel que activa esta pareja.",
+      "type": "int",
+      "default": 0,
+      "min": 0,
+      "max": 2147483647
+    },
+    "alternativa_03": {
+      "name": "Pareja 3 - ID alternativa",
+      "description": "ID del nivel que se mostrara en la pantalla izquierda.",
+      "type": "int",
+      "default": 0,
+      "min": 0,
+      "max": 2147483647
+    },
+    "origen_04": {
+      "name": "Pareja 4 - ID de origen",
+      "description": "ID del nivel que activa esta pareja.",
+      "type": "int",
+      "default": 0,
+      "min": 0,
+      "max": 2147483647
+    },
+    "alternativa_04": {
+      "name": "Pareja 4 - ID alternativa",
+      "description": "ID del nivel que se mostrara en la pantalla izquierda.",
+      "type": "int",
+      "default": 0,
+      "min": 0,
+      "max": 2147483647
+    },
+    "origen_05": {
+      "name": "Pareja 5 - ID de origen",
+      "description": "ID del nivel que activa esta pareja.",
+      "type": "int",
+      "default": 0,
+      "min": 0,
+      "max": 2147483647
+    },
+    "alternativa_05": {
+      "name": "Pareja 5 - ID alternativa",
+      "description": "ID del nivel que se mostrara en la pantalla izquierda.",
+      "type": "int",
+      "default": 0,
+      "min": 0,
+      "max": 2147483647
+    },
+    "origen_06": {
+      "name": "Pareja 6 - ID de origen",
+      "description": "ID del nivel que activa esta pareja.",
+      "type": "int",
+      "default": 0,
+      "min": 0,
+      "max": 2147483647
+    },
+    "alternativa_06": {
+      "name": "Pareja 6 - ID alternativa",
+      "description": "ID del nivel que se mostrara en la pantalla izquierda.",
+      "type": "int",
+      "default": 0,
+      "min": 0,
+      "max": 2147483647
+    },
+    "origen_07": {
+      "name": "Pareja 7 - ID de origen",
+      "description": "ID del nivel que activa esta pareja.",
+      "type": "int",
+      "default": 0,
+      "min": 0,
+      "max": 2147483647
+    },
+    "alternativa_07": {
+      "name": "Pareja 7 - ID alternativa",
+      "description": "ID del nivel que se mostrara en la pantalla izquierda.",
+      "type": "int",
+      "default": 0,
+      "min": 0,
+      "max": 2147483647
+    },
+    "origen_08": {
+      "name": "Pareja 8 - ID de origen",
+      "description": "ID del nivel que activa esta pareja.",
+      "type": "int",
+      "default": 0,
+      "min": 0,
+      "max": 2147483647
+    },
+    "alternativa_08": {
+      "name": "Pareja 8 - ID alternativa",
+      "description": "ID del nivel que se mostrara en la pantalla izquierda.",
+      "type": "int",
+      "default": 0,
+      "min": 0,
+      "max": 2147483647
+    },
+    "origen_09": {
+      "name": "Pareja 9 - ID de origen",
+      "description": "ID del nivel que activa esta pareja.",
+      "type": "int",
+      "default": 0,
+      "min": 0,
+      "max": 2147483647
+    },
+    "alternativa_09": {
+      "name": "Pareja 9 - ID alternativa",
+      "description": "ID del nivel que se mostrara en la pantalla izquierda.",
+      "type": "int",
+      "default": 0,
+      "min": 0,
+      "max": 2147483647
+    },
+    "origen_10": {
+      "name": "Pareja 10 - ID de origen",
+      "description": "ID del nivel que activa esta pareja.",
+      "type": "int",
+      "default": 0,
+      "min": 0,
+      "max": 2147483647
+    },
+    "alternativa_10": {
+      "name": "Pareja 10 - ID alternativa",
+      "description": "ID del nivel que se mostrara en la pantalla izquierda.",
+      "type": "int",
+      "default": 0,
+      "min": 0,
+      "max": 2147483647
+    },
+    "origen_11": {
+      "name": "Pareja 11 - ID de origen",
+      "description": "ID del nivel que activa esta pareja.",
+      "type": "int",
+      "default": 0,
+      "min": 0,
+      "max": 2147483647
+    },
+    "alternativa_11": {
+      "name": "Pareja 11 - ID alternativa",
+      "description": "ID del nivel que se mostrara en la pantalla izquierda.",
+      "type": "int",
+      "default": 0,
+      "min": 0,
+      "max": 2147483647
+    },
+    "origen_12": {
+      "name": "Pareja 12 - ID de origen",
+      "description": "ID del nivel que activa esta pareja.",
+      "type": "int",
+      "default": 0,
+      "min": 0,
+      "max": 2147483647
+    },
+    "alternativa_12": {
+      "name": "Pareja 12 - ID alternativa",
+      "description": "ID del nivel que se mostrara en la pantalla izquierda.",
+      "type": "int",
+      "default": 0,
+      "min": 0,
+      "max": 2147483647
+    },
+    "origen_13": {
+      "name": "Pareja 13 - ID de origen",
+      "description": "ID del nivel que activa esta pareja.",
+      "type": "int",
+      "default": 0,
+      "min": 0,
+      "max": 2147483647
+    },
+    "alternativa_13": {
+      "name": "Pareja 13 - ID alternativa",
+      "description": "ID del nivel que se mostrara en la pantalla izquierda.",
+      "type": "int",
+      "default": 0,
+      "min": 0,
+      "max": 2147483647
+    },
+    "origen_14": {
+      "name": "Pareja 14 - ID de origen",
+      "description": "ID del nivel que activa esta pareja.",
+      "type": "int",
+      "default": 0,
+      "min": 0,
+      "max": 2147483647
+    },
+    "alternativa_14": {
+      "name": "Pareja 14 - ID alternativa",
+      "description": "ID del nivel que se mostrara en la pantalla izquierda.",
+      "type": "int",
+      "default": 0,
+      "min": 0,
+      "max": 2147483647
+    },
+    "origen_15": {
+      "name": "Pareja 15 - ID de origen",
+      "description": "ID del nivel que activa esta pareja.",
+      "type": "int",
+      "default": 0,
+      "min": 0,
+      "max": 2147483647
+    },
+    "alternativa_15": {
+      "name": "Pareja 15 - ID alternativa",
+      "description": "ID del nivel que se mostrara en la pantalla izquierda.",
+      "type": "int",
+      "default": 0,
+      "min": 0,
+      "max": 2147483647
+    },
+    "origen_16": {
+      "name": "Pareja 16 - ID de origen",
+      "description": "ID del nivel que activa esta pareja.",
+      "type": "int",
+      "default": 0,
+      "min": 0,
+      "max": 2147483647
+    },
+    "alternativa_16": {
+      "name": "Pareja 16 - ID alternativa",
+      "description": "ID del nivel que se mostrara en la pantalla izquierda.",
+      "type": "int",
+      "default": 0,
+      "min": 0,
+      "max": 2147483647
+    },
+    "origen_17": {
+      "name": "Pareja 17 - ID de origen",
+      "description": "ID del nivel que activa esta pareja.",
+      "type": "int",
+      "default": 0,
+      "min": 0,
+      "max": 2147483647
+    },
+    "alternativa_17": {
+      "name": "Pareja 17 - ID alternativa",
+      "description": "ID del nivel que se mostrara en la pantalla izquierda.",
+      "type": "int",
+      "default": 0,
+      "min": 0,
+      "max": 2147483647
+    },
+    "origen_18": {
+      "name": "Pareja 18 - ID de origen",
+      "description": "ID del nivel que activa esta pareja.",
+      "type": "int",
+      "default": 0,
+      "min": 0,
+      "max": 2147483647
+    },
+    "alternativa_18": {
+      "name": "Pareja 18 - ID alternativa",
+      "description": "ID del nivel que se mostrara en la pantalla izquierda.",
+      "type": "int",
+      "default": 0,
+      "min": 0,
+      "max": 2147483647
+    },
+    "origen_19": {
+      "name": "Pareja 19 - ID de origen",
+      "description": "ID del nivel que activa esta pareja.",
+      "type": "int",
+      "default": 0,
+      "min": 0,
+      "max": 2147483647
+    },
+    "alternativa_19": {
+      "name": "Pareja 19 - ID alternativa",
+      "description": "ID del nivel que se mostrara en la pantalla izquierda.",
+      "type": "int",
+      "default": 0,
+      "min": 0,
+      "max": 2147483647
+    },
+    "origen_20": {
+      "name": "Pareja 20 - ID de origen",
+      "description": "ID del nivel que activa esta pareja.",
+      "type": "int",
+      "default": 0,
+      "min": 0,
+      "max": 2147483647
+    },
+    "alternativa_20": {
+      "name": "Pareja 20 - ID alternativa",
+      "description": "ID del nivel que se mostrara en la pantalla izquierda.",
+      "type": "int",
+      "default": 0,
+      "min": 0,
+      "max": 2147483647
+    },
+    "origen_21": {
+      "name": "Pareja 21 - ID de origen",
+      "description": "ID del nivel que activa esta pareja.",
+      "type": "int",
+      "default": 0,
+      "min": 0,
+      "max": 2147483647
+    },
+    "alternativa_21": {
+      "name": "Pareja 21 - ID alternativa",
+      "description": "ID del nivel que se mostrara en la pantalla izquierda.",
+      "type": "int",
+      "default": 0,
+      "min": 0,
+      "max": 2147483647
+    },
+    "origen_22": {
+      "name": "Pareja 22 - ID de origen",
+      "description": "ID del nivel que activa esta pareja.",
+      "type": "int",
+      "default": 0,
+      "min": 0,
+      "max": 2147483647
+    },
+    "alternativa_22": {
+      "name": "Pareja 22 - ID alternativa",
+      "description": "ID del nivel que se mostrara en la pantalla izquierda.",
+      "type": "int",
+      "default": 0,
+      "min": 0,
+      "max": 2147483647
+    },
+    "origen_23": {
+      "name": "Pareja 23 - ID de origen",
+      "description": "ID del nivel que activa esta pareja.",
+      "type": "int",
+      "default": 0,
+      "min": 0,
+      "max": 2147483647
+    },
+    "alternativa_23": {
+      "name": "Pareja 23 - ID alternativa",
+      "description": "ID del nivel que se mostrara en la pantalla izquierda.",
+      "type": "int",
+      "default": 0,
+      "min": 0,
+      "max": 2147483647
+    },
+    "origen_24": {
+      "name": "Pareja 24 - ID de origen",
+      "description": "ID del nivel que activa esta pareja.",
+      "type": "int",
+      "default": 0,
+      "min": 0,
+      "max": 2147483647
+    },
+    "alternativa_24": {
+      "name": "Pareja 24 - ID alternativa",
+      "description": "ID del nivel que se mostrara en la pantalla izquierda.",
+      "type": "int",
+      "default": 0,
+      "min": 0,
+      "max": 2147483647
+    },
+    "origen_25": {
+      "name": "Pareja 25 - ID de origen",
+      "description": "ID del nivel que activa esta pareja.",
+      "type": "int",
+      "default": 0,
+      "min": 0,
+      "max": 2147483647
+    },
+    "alternativa_25": {
+      "name": "Pareja 25 - ID alternativa",
+      "description": "ID del nivel que se mostrara en la pantalla izquierda.",
+      "type": "int",
+      "default": 0,
+      "min": 0,
+      "max": 2147483647
+    },
+    "origen_26": {
+      "name": "Pareja 26 - ID de origen",
+      "description": "ID del nivel que activa esta pareja.",
+      "type": "int",
+      "default": 0,
+      "min": 0,
+      "max": 2147483647
+    },
+    "alternativa_26": {
+      "name": "Pareja 26 - ID alternativa",
+      "description": "ID del nivel que se mostrara en la pantalla izquierda.",
+      "type": "int",
+      "default": 0,
+      "min": 0,
+      "max": 2147483647
+    },
+    "origen_27": {
+      "name": "Pareja 27 - ID de origen",
+      "description": "ID del nivel que activa esta pareja.",
+      "type": "int",
+      "default": 0,
+      "min": 0,
+      "max": 2147483647
+    },
+    "alternativa_27": {
+      "name": "Pareja 27 - ID alternativa",
+      "description": "ID del nivel que se mostrara en la pantalla izquierda.",
+      "type": "int",
+      "default": 0,
+      "min": 0,
+      "max": 2147483647
+    },
+    "origen_28": {
+      "name": "Pareja 28 - ID de origen",
+      "description": "ID del nivel que activa esta pareja.",
+      "type": "int",
+      "default": 0,
+      "min": 0,
+      "max": 2147483647
+    },
+    "alternativa_28": {
+      "name": "Pareja 28 - ID alternativa",
+      "description": "ID del nivel que se mostrara en la pantalla izquierda.",
+      "type": "int",
+      "default": 0,
+      "min": 0,
+      "max": 2147483647
+    },
+    "origen_29": {
+      "name": "Pareja 29 - ID de origen",
+      "description": "ID del nivel que activa esta pareja.",
+      "type": "int",
+      "default": 0,
+      "min": 0,
+      "max": 2147483647
+    },
+    "alternativa_29": {
+      "name": "Pareja 29 - ID alternativa",
+      "description": "ID del nivel que se mostrara en la pantalla izquierda.",
+      "type": "int",
+      "default": 0,
+      "min": 0,
+      "max": 2147483647
+    },
+    "origen_30": {
+      "name": "Pareja 30 - ID de origen",
+      "description": "ID del nivel que activa esta pareja.",
+      "type": "int",
+      "default": 0,
+      "min": 0,
+      "max": 2147483647
+    },
+    "alternativa_30": {
+      "name": "Pareja 30 - ID alternativa",
+      "description": "ID del nivel que se mostrara en la pantalla izquierda.",
+      "type": "int",
+      "default": 0,
+      "min": 0,
       "max": 2147483647
     }
   }
