@@ -51,3 +51,14 @@ No se marcara ninguno de estos puntos como implementado hasta probarlo dentro de
 
 ## Pruebas
 Una compilacion correcta solo valida que el codigo compila. La prueba real requiere instalar el mod en Geometry Dash 2.2091 Android64 y comprobar dos niveles distintos en ejecucion simultanea.
+
+## Investigacion del renderizado Android
+
+La inspeccion de los headers de Geode confirma que `CCDirector::drawScene()` es el punto central del ciclo de dibujo y que `CCDirector` administra una unica escena activa. La implementacion de referencia de Cocos2d-x muestra que ese ciclo incluye actualizacion del scheduler, limpieza, visita/render de la escena, renderizado de comandos y presentacion del buffer.
+
+Por tanto, no es correcto llamar dos veces a `drawScene()`: duplicaria la actualizacion y podria presentar dos veces el buffer. Tampoco es correcto visitar la escena desde un callback del scheduler, porque se ejecutaria fuera del tramo normal de renderizado.
+
+La referencia de Cocos2d-x consultada no demuestra por si sola que el binario de Geometry Dash 2.2091 Android use exactamente esa implementacion. Antes de activar la division visual hay que verificar las firmas y el comportamiento del pipeline concreto de esa version y del backend Android. La division debe integrarse en el renderizado normal sin repetir la actualizacion de la escena ni el intercambio de buffers.
+
+**Estado de esta investigacion:** se ha identificado el ciclo general y descartado el doble `drawScene()` como estrategia. Todavia no se ha implementado un viewport dual funcional ni se ha probado una division en el dispositivo.
+
