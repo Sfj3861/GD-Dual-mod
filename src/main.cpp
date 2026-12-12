@@ -1,5 +1,6 @@
 #include <Geode/Geode.hpp>
 #include <Geode/modify/CCScene.hpp>
+#include <Geode/modify/CCTouch.hpp>
 #include <Geode/modify/PlayLayer.hpp>
 #include <algorithm>
 #include <cmath>
@@ -19,6 +20,35 @@ namespace {
         const bool landscape = size.width >= size.height;
         if (landscape) return { size.width / 2.f, size.height, 0.f, 0.f, true };
         return { size.width, size.height / 2.f, 0.f, size.height / 2.f, false };
+    }
+
+
+    CCPoint mapSplitTouchPoint(CCPoint point) {
+        auto mod = Mod::get();
+        auto director = CCDirector::get();
+        if (!mod || !director ||
+            !mod->getSettingValue<bool>("activate") ||
+            !mod->getSettingValue<bool>("second_view")) return point;
+
+        const auto size = director->getWinSize();
+        if (size.width <= 0.f || size.height <= 0.f) return point;
+
+        // The captured image is displayed at half scale in each viewport.
+        // Convert the visible point back into the original full-screen
+        // coordinate system so existing GD controls keep their exact layout.
+        if (size.width >= size.height) {
+            const float halfWidth = size.width * 0.5f;
+            point.x = point.x < halfWidth
+                ? point.x * 2.f
+                : (point.x - halfWidth) * 2.f;
+            point.y = (point.y - size.height * 0.25f) * 2.f;
+        } else {
+            point.x = (point.x - size.width * 0.25f) * 2.f;
+            point.y = point.y >= size.height * 0.5f
+                ? (point.y - size.height * 0.5f) * 2.f
+                : point.y * 2.f;
+        }
+        return point;
     }
 
     void logDisplaySize(CCSize size, const char* stage) {
@@ -171,6 +201,34 @@ class $modify(GDDualScene, CCScene) {
             this->addChild(presentation, 200000);
             logDisplaySize(CCDirector::get()->getWinSize(), "scene entered");
         }
+    }
+};
+
+};
+
+// Map touch coordinates from either half-screen viewport back to the
+// original full-screen coordinates used by Geometry Dash hit testing.
+class $modify(GDDualTouch, CCTouch) {
+    CCPoint getLocation() const {
+        return mapSplitTouchPoint(CCTouch::getLocation());
+    }
+
+    CCPoint getPreviousLocation() const {
+        return mapSplitTouchPoint(CCTouch::getPreviousLocation());
+    }
+
+    CCPoint getStartLocation() const {
+        return mapSplitTouchPoint(CCTouch::getStartLocation());
+    }
+
+    CCPoint getDelta() const {
+        auto delta = CCTouch::getDelta();
+        auto mod = Mod::get();
+        auto director = CCDirector::get();
+        if (!mod || !director ||
+            !mod->getSettingValue<bool>("activate") ||
+            !mod->getSettingValue<bool>("second_view")) return delta;
+        return { delta.x * 2.f, delta.y * 2.f };
     }
 };
 
