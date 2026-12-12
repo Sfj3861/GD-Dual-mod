@@ -1,18 +1,57 @@
 #include <Geode/Geode.hpp>
 #include <Geode/modify/PlayLayer.hpp>
 #include <algorithm>
+#include <cmath>
 
 using namespace geode::prelude;
 
-// First implementation milestone:
-// two side-by-side presentations of the same captured PlayLayer scene.
-// This does NOT yet instantiate or simulate a second level.
+namespace {
+    struct GDDualLayout {
+        float width;
+        float height;
+        float left;
+        float bottom;
+        bool sideBySide;
+    };
+
+    GDDualLayout calculateLayout(CCSize size) {
+        const bool landscape = size.width >= size.height;
+        if (landscape) {
+            return { size.width / 2.f, size.height, 0.f, 0.f, true };
+        }
+        return { size.width, size.height / 2.f, 0.f, size.height / 2.f, false };
+    }
+
+    void logDisplaySize(CCSize size, const char* stage) {
+        if (size.width <= 0.f || size.height <= 0.f) return;
+        const float ratio = size.width / size.height;
+        log::info(
+            "GD Dual: {} display {}x{} (aspect {:.3f}:1, {}).",
+            stage,
+            static_cast<int>(size.width),
+            static_cast<int>(size.height),
+            ratio,
+            ratio >= 1.f ? "landscape" : "portrait"
+        );
+    }
+}
+
+// Detect the display as soon as Geode loads. The dimensions are checked
+// again when gameplay starts because the GL view may not exist yet here.
+$on_mod(Loaded) {
+    auto director = CCDirector::get();
+    if (director) {
+        logDisplaySize(director->getWinSize(), "Geode startup");
+    }
+}
+
 class $modify(GDDualPlayLayer, PlayLayer) {
     struct Fields {
         CCRenderTexture* renderTexture = nullptr;
         CCSprite* leftView = nullptr;
         CCSprite* rightView = nullptr;
         CCNode* overlay = nullptr;
+        CCSize capturedSize = { 0.f, 0.f };
 
         ~Fields() {
             if (renderTexture) {
@@ -29,27 +68,39 @@ class $modify(GDDualPlayLayer, PlayLayer) {
         if (!mod->getSettingValue<bool>("second_view")) return;
         if (!this->getParent() || m_fields->overlay) return;
 
-        auto winSize = CCDirector::get()->getWinSize();
-        const float panelWidth = winSize.width / 2.f;
-        const float panelHeight = winSize.height * 0.72f;
-        const float controlsHeight = winSize.height - panelHeight;
+        auto director = CCDirector::get();
+        if (!director) return;
 
-        const int textureWidth = std::max(1, static_cast<int>(winSize.width));
-        const int textureHeight = std::max(1, static_cast<int>(winSize.height));
+        auto winSize = director->getWinSize();
+        if (winSize.width <= 0.f || winSize.height <= 0.f) return;
+
+        logDisplaySize(winSize, "gameplay");
+        if (!createDualPresentation(winSize)) return;
+
+        this->getParent()->addChild(m_fields->overlay);
+        this->schedule(schedule_selector(GDDualPlayLayer::updateDualViews));
+        log::info("GD Dual: full-frame dual presentation initialized.");
+    }
+
+    bool createDualPresentation(CCSize winSize) {
+        const auto layout = calculateLayout(winSize);
+        const int textureWidth = std::max(1, static_cast<int>(std::ceil(winSize.width)));
+        const int textureHeight = std::max(1, static_cast<int>(std::ceil(winSize.height)));
 
         m_fields->renderTexture = CCRenderTexture::create(textureWidth, textureHeight);
         if (!m_fields->renderTexture) {
             log::error("GD Dual: could not create the gameplay render texture.");
-            return;
+            return false;
         }
         m_fields->renderTexture->retain();
+        m_fields->capturedSize = winSize;
 
         auto texture = m_fields->renderTexture->getSprite()->getTexture();
         m_fields->leftView = CCSprite::createWithTexture(texture);
         m_fields->rightView = CCSprite::createWithTexture(texture);
         if (!m_fields->leftView || !m_fields->rightView) {
             log::error("GD Dual: could not create both view sprites.");
-            return;
+            return false;
         }
 
         m_fields->leftView->setFlipY(true);
@@ -57,47 +108,59 @@ class $modify(GDDualPlayLayer, PlayLayer) {
 
         m_fields->overlay = CCNode::create();
         m_fields->overlay->setContentSize(winSize);
-        m_fields->overlay->setAnchorPoint({0.f, 0.f});
-        m_fields->overlay->setPosition({0.f, 0.f});
+        m_fields->overlay->setAnchorPoint({ 0.f, 0.f });
+        m_fields->overlay->setPosition({ 0.f, 0.f });
         m_fields->overlay->setZOrder(200000);
         m_fields->overlay->setID("gd-dual-split-screen"_spr);
 
-        // Only cover the gameplay region. The original bottom control area
-        // remains visible and interactive beneath the two previews.
-        auto leftPanel = CCLayerColor::create({8, 10, 16, 255});
-        leftPanel->setContentSize({panelWidth, panelHeight});
-        leftPanel->setPosition({0.f, controlsHeight});
+        auto leftPanel = CCLayerColor::create({ 8, 10, 16, 255 });
+        leftPanel->setContentSize({ layout.width, layout.height });
+        leftPanel->setPosition({ layout.left, layout.bottom });
         m_fields->overlay->addChild(leftPanel, 0);
 
-        auto rightPanel = CCLayerColor::create({8, 10, 16, 255});
-        rightPanel->setContentSize({panelWidth, panelHeight});
-        rightPanel->setPosition({panelWidth, controlsHeight});
+        auto rightPanel = CCLayerColor::create({ 8, 10, 16, 255 });
+        if (layout.sideBySide) {
+            rightPanel->setContentSize({ layout.width, layout.height });
+            rightPanel->setPosition({ layout.width, 0.f });
+        } else {
+            rightPanel->setContentSize({ layout.width, layout.height });
+            rightPanel->setPosition({ 0.f, 0.f });
+            leftPanel->setPosition({ 0.f, layout.height });
+        }
         m_fields->overlay->addChild(rightPanel, 0);
 
-        auto separator = CCLayerColor::create({55, 60, 70, 255});
-        separator->setContentSize({2.f, panelHeight});
-        separator->setPosition({panelWidth - 1.f, controlsHeight});
+        auto separator = CCLayerColor::create({ 55, 60, 70, 255 });
+        if (layout.sideBySide) {
+            separator->setContentSize({ 2.f, layout.height });
+            separator->setPosition({ layout.width - 1.f, 0.f });
+        } else {
+            separator->setContentSize({ layout.width, 2.f });
+            separator->setPosition({ 0.f, layout.height - 1.f });
+        }
         m_fields->overlay->addChild(separator, 1);
 
+        // Fit the complete captured frame into each panel. This preserves
+        // the original aspect ratio and never crops or stretches gameplay.
         const float scale = std::min(
-            panelWidth / winSize.width,
-            panelHeight / winSize.height
+            layout.width / winSize.width,
+            layout.height / winSize.height
         );
-        auto placeView = [&](CCSprite* sprite, float centerX) {
+
+        auto placeView = [&](CCSprite* sprite, float x, float y) {
             sprite->setScale(scale);
-            sprite->setPosition({
-                centerX,
-                controlsHeight + panelHeight / 2.f
-            });
+            sprite->setPosition({ x, y });
             m_fields->overlay->addChild(sprite, 2);
         };
 
-        placeView(m_fields->leftView, panelWidth / 2.f);
-        placeView(m_fields->rightView, panelWidth * 1.5f);
+        if (layout.sideBySide) {
+            placeView(m_fields->leftView, layout.width / 2.f, layout.height / 2.f);
+            placeView(m_fields->rightView, layout.width * 1.5f, layout.height / 2.f);
+        } else {
+            placeView(m_fields->leftView, layout.width / 2.f, layout.height * 1.5f);
+            placeView(m_fields->rightView, layout.width / 2.f, layout.height / 2.f);
+        }
 
-        this->getParent()->addChild(m_fields->overlay);
-        this->schedule(schedule_selector(GDDualPlayLayer::updateDualViews));
-        log::info("GD Dual: split-screen duplicate-view layout initialized.");
+        return true;
     }
 
     void updateDualViews(float) {
@@ -107,7 +170,27 @@ class $modify(GDDualPlayLayer, PlayLayer) {
         auto scene = director ? director->m_pRunningScene : nullptr;
         if (!scene) return;
 
-        // Hide our own presentation while capturing to avoid feedback.
+        // If the device changes orientation or the game view is resized,
+        // rebuild the presentation using the new full display dimensions.
+        const auto currentSize = director->getWinSize();
+        if (std::abs(currentSize.width - m_fields->capturedSize.width) > 1.f ||
+            std::abs(currentSize.height - m_fields->capturedSize.height) > 1.f) {
+            log::info("GD Dual: display size changed; rebuilding both views.");
+            m_fields->overlay->removeFromParentAndCleanup(true);
+            m_fields->overlay = nullptr;
+            m_fields->leftView = nullptr;
+            m_fields->rightView = nullptr;
+            m_fields->renderTexture->release();
+            m_fields->renderTexture = nullptr;
+
+            if (!createDualPresentation(currentSize)) {
+                this->unschedule(schedule_selector(GDDualPlayLayer::updateDualViews));
+                return;
+            }
+            this->getParent()->addChild(m_fields->overlay);
+        }
+
+        // Hide our presentation while capturing to avoid recursive feedback.
         m_fields->overlay->setVisible(false);
         m_fields->renderTexture->beginWithClear(0.f, 0.f, 0.f, 1.f);
         scene->visit();
