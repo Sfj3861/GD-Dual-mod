@@ -15,7 +15,7 @@ endif()
 
 add_subdirectory($ENV{GEODE_SDK} ${CMAKE_CURRENT_BINARY_DIR}/geode)
 
-# mod.json intentionally uses v6.0.0; Geode 6's SDK exports 6.0.0.
+# Keep the SDK version string aligned with the Geode v6.1.0 target in mod.json.
 if (DEFINED GEODE_VERSION_FULL AND NOT GEODE_VERSION_FULL MATCHES "^v")
     set(GEODE_VERSION_FULL "v${GEODE_VERSION_FULL}")
 endif()
