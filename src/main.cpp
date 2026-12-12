@@ -204,8 +204,6 @@ class $modify(GDDualScene, CCScene) {
     }
 };
 
-};
-
 // Map touch coordinates from either half-screen viewport back to the
 // original full-screen coordinates used by Geometry Dash hit testing.
 class $modify(GDDualTouch, CCTouch) {
