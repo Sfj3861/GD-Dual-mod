@@ -130,7 +130,7 @@ class $modify(GDDualPlayLayer, PlayLayer) {
         PlayLayer::setupHasCompleted();
 
         auto mod = Mod::get();
-        if (!mod->getSettingValue<bool>("enabled")) return;
+        if (!mod->getSettingValue<bool>("activate")) return;
         if (!mod->getSettingValue<bool>("second_view")) return;
         if (!this->getParent() || m_fields->overlay) return;
 
@@ -142,18 +142,26 @@ class $modify(GDDualPlayLayer, PlayLayer) {
 
         logDisplaySize(winSize, "gameplay");
 
-        // Match by level ID, independent of how the level was opened.
-        const int sourceID = mod->getSettingValue<int>("source_level_id");
-        const int alternateID = mod->getSettingValue<int>("alternate_level_id");
-        if (!m_fields->alternateRequested && m_level &&
-            sourceID > 0 && alternateID > 0 &&
-            m_level->m_levelID == sourceID) {
-            m_fields->alternateRequested = true;
-            m_fields->levelLoader = GDDualLevelLoader::create(alternateID);
-            if (m_fields->levelLoader) {
-                this->getParent()->addChild(m_fields->levelLoader);
-                log::info("GD Dual: source level {} matched; alternate ID {} requested.",
-                    sourceID, alternateID);
+        // Match the loaded level against up to 30 configurable pairs.
+        // This downloads the alternate level data only; a second PlayLayer
+        // and its independent renderer are still a separate implementation task.
+        if (!m_fields->alternateRequested && m_level) {
+            for (int i = 1; i <= 30; ++i) {
+                auto suffix = fmt::format("{:02}", i);
+                auto sourceKey = fmt::format("origen_{}", suffix);
+                auto alternateKey = fmt::format("alternativa_{}", suffix);
+                const int sourceID = mod->getSettingValue<int>(sourceKey);
+                const int alternateID = mod->getSettingValue<int>(alternateKey);
+                if (sourceID > 0 && alternateID > 0 && m_level->m_levelID == sourceID) {
+                    m_fields->alternateRequested = true;
+                    m_fields->levelLoader = GDDualLevelLoader::create(alternateID);
+                    if (m_fields->levelLoader) {
+                        this->getParent()->addChild(m_fields->levelLoader);
+                        log::info("GD Dual: pair {} matched ({} -> {}); alternate download requested.",
+                            i, sourceID, alternateID);
+                    }
+                    break;
+                }
             }
         }
 
