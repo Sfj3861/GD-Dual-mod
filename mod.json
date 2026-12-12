@@ -510,6 +510,12 @@
       "description": "La misma pulsacion controlara las dos partidas cuando exista la segunda simulacion.",
       "type": "bool",
       "default": true
+    },
+    "adapt_controls": {
+      "name": "Adaptar controles tactiles",
+      "description": "Adapta los toques a cada mitad cuando la division de pantalla este activa.",
+      "type": "bool",
+      "default": true
     }
   }
 }
