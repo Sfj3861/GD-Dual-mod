@@ -14,7 +14,7 @@
   ],
   "settings": {
     "activate": {
-      "name": "Activar",
+      "name": "Activate",
       "description": "Activa o desactiva todas las funciones de GD Dual.",
       "type": "bool",
       "default": true
@@ -24,24 +24,6 @@
       "description": "Muestra la division de pantalla.",
       "type": "bool",
       "default": true
-    },
-    "left_touch_only": {
-      "name": "Solo pantalla izquierda",
-      "description": "Permite controlar unicamente la pantalla izquierda.",
-      "type": "bool",
-      "default": false
-    },
-    "alternate_touch": {
-      "name": "Alternar pantallas",
-      "description": "Alterna la pantalla que recibe las pulsaciones.",
-      "type": "bool",
-      "default": false
-    },
-    "send_to_both": {
-      "name": "Enviar acciones a ambas",
-      "description": "Envia las pulsaciones a las dos partidas.",
-      "type": "bool",
-      "default": false
     },
     "origen_01": {
       "name": "Pareja 1 - ID de origen",
@@ -522,6 +504,12 @@
       "default": 0,
       "min": 0,
       "max": 2147483647
+    },
+    "shared_input": {
+      "name": "Entrada compartida",
+      "description": "La misma pulsacion controlara las dos partidas cuando exista la segunda simulacion.",
+      "type": "bool",
+      "default": true
     }
   }
 }
