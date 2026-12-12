@@ -59,13 +59,12 @@ public:
 
     ~GDDualLevelLoader() override {
         auto manager = GameLevelManager::sharedState();
-        if (manager && manager->m_levelDownloadDelegate == this) {
-            manager->m_levelDownloadDelegate = m_previousDelegate;
-        }
+        restoreDelegate();
         if (m_loadedLevel) m_loadedLevel->release();
     }
 
     void levelDownloadFinished(GJGameLevel* level) override {
+        restoreDelegate();
         if (!level) {
             log::error("GD Dual: alternate level download returned no level.");
             return;
@@ -80,6 +79,7 @@ public:
     }
 
     void levelDownloadFailed(int response) override {
+        restoreDelegate();
         log::error("GD Dual: could not download alternate level {} (response {}).",
             m_requestedLevelID, response);
     }
@@ -88,6 +88,13 @@ private:
     int m_requestedLevelID = 0;
     LevelDownloadDelegate* m_previousDelegate = nullptr;
     GJGameLevel* m_loadedLevel = nullptr;
+
+    void restoreDelegate() {
+        auto manager = GameLevelManager::sharedState();
+        if (manager && manager->m_levelDownloadDelegate == this) {
+            manager->m_levelDownloadDelegate = m_previousDelegate;
+        }
+    }
 
     bool init(int levelID) {
         if (!CCNode::init() || levelID <= 0) return false;
