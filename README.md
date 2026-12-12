@@ -1,39 +1,45 @@
 # GD Dual
 
-Mod experimental de Geometry Dash para Android64.
+Mod experimental para recrear en Android el funcionamiento de ClonerHack: dos niveles distintos visibles y jugables simultaneamente, controlados por una unica entrada tactil compartida.
 
-## Compatibilidad
-
+## Compatibilidad objetivo
 - Geometry Dash Android 2.2091.
 - Geode v6.1.0.
 - Android64.
-- ID del mod: `sfj3861.gddual`.
+- ID: `sfj3861.gddual`.
 
-## Configuracion
+## Comportamiento objetivo
+- Nivel original en una mitad y nivel alternativo en la otra.
+- Dos simulaciones independientes, con jugadores, fisica, colisiones, camaras, progreso y estado de muerte propios.
+- Una unica entrada tactil: pulsar, mantener y soltar se retransmiten a ambas simulaciones.
+- La muerte o finalizacion de una partida no fuerza la de la otra.
+- Hasta 30 parejas de IDs configurables.
 
-- Interruptor general **Activar**, habilitado por defecto.
-- Hasta 30 parejas configurables de IDs.
-- La primera pareja empieza con los valores de prueba `12345 -> 67890`.
-- Opciones preparadas para elegir la pantalla tactil, alternar las pantallas y enviar acciones a ambas.
+## Estado real
+**La funcionalidad principal todavia no esta implementada.** Esta rama no debe considerarse una version jugable de GD Dual.
 
-## Estado real de la implementacion
+El codigo anterior dibujaba dos copias de una unica escena mediante `CCRenderTexture` y transformaba las coordenadas de todos los toques. Eso no creaba una segunda partida y podia alterar la interaccion de los menus. Se ha retirado ese enfoque para no seguir construyendo sobre una arquitectura incorrecta.
 
-La presentacion actual usa un solo `PlayLayer` y una `CCRenderTexture`. Por eso, las dos mitades todavia muestran la misma escena y no constituyen dos partidas independientes.
+Actualmente se conserva:
+- La configuracion de 30 parejas de IDs.
+- La deteccion de la pareja correspondiente al nivel original.
+- La solicitud de descarga de los datos del nivel alternativo.
+- El ajuste general **Activate**.
+- El ajuste preparatorio **Entrada compartida**.
 
-El mod puede detectar una de las 30 parejas y solicitar la descarga del nivel alternativo. **Todavia no crea una segunda instancia independiente de `PlayLayer` ni muestra ese nivel en la mitad izquierda.**
+Descargar un nivel no significa que se este ejecutando ni renderizando una segunda partida.
 
-Tampoco estan implementados aun:
-- Division global desde el menu de inicio del juego.
-- Redireccion tactil entre dos instancias de juego.
-- Alternancia funcional de la pantalla que recibe los toques.
-- Adaptacion independiente de las zonas tactiles de cada instancia.
+## Arquitectura necesaria
+Geometry Dash Android utiliza un unico ciclo de escena y referencias globales al estado de juego. Por eso no basta con crear dos objetos `PlayLayer` y dibujarlos en dos rectangulos.
 
-Las opciones de configuracion de esas funciones son preparatorias y no deben confundirse con funciones ya operativas.
+El trabajo tecnico debe resolver, en este orden:
+1. **Instancia secundaria:** averiguar si el motor Android permite inicializar otro estado de gameplay sin reemplazar el estado global del nivel principal. Si no, desarrollar una simulacion secundaria propia o aislar las dependencias globales necesarias.
+2. **Actualizacion independiente:** actualizar ambos estados una vez por frame, conservando temporizadores, fisica, triggers, objetos, jugadores y camaras separados.
+3. **Renderizado independiente:** dibujar cada estado en su propio viewport, sin visitar recursivamente la escena activa.
+4. **Bus de entrada compartida:** capturar pulsar, mantener y soltar una vez y entregarlos a ambos jugadores. Los estados de muerte y reinicio deben seguir siendo independientes.
+5. **Interfaz:** adaptar controles de pausa y reinicio sin alterar las colisiones del nivel.
 
-## Arquitectura pendiente
+No se marcara ninguno de estos puntos como implementado hasta probarlo dentro de Geometry Dash Android.
 
-Para mostrar dos niveles distintos se necesita una segunda instancia aislada del nivel, con renderizado y ciclo de vida independientes. Tambien hay que separar el procesamiento de entrada para que las pulsaciones no interfieran entre instancias.
-
-## Rendimiento y pruebas
-
-El objetivo es medir si el sistema puede mantener 90 FPS en el dispositivo. No es una garantia. Una compilacion correcta en GitHub Actions no demuestra que el mod funcione en el juego; requiere pruebas en Geometry Dash Android.
+## Pruebas
+Una compilacion correcta solo valida que el codigo compila. La prueba real requiere instalar el mod en Geometry Dash 2.2091 Android64 y comprobar dos niveles distintos en ejecucion simultanea.
