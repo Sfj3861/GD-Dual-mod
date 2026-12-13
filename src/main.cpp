@@ -172,6 +172,7 @@ void composeSplitFrame() {
 }
 }
 
+// Nombre del mod: GD Dual (experimental).
 // Experimental: el frame original se dibuja una sola vez y luego se duplica
 // en dos paneles iguales. No crea una segunda simulacion ni cambia las fisicas.
 class $modify(GDDualExperimentalDirector, CCDirector) {
