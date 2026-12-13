@@ -83,12 +83,19 @@ namespace {
         g_position = 0;
         g_texCoord = 1;
         g_sampler = glGetUniformLocation(g_program, "u_texture");
+        GLint oldActiveTexture = GL_TEXTURE0;
+        GLint oldTextureBinding = 0;
+        glGetIntegerv(GL_ACTIVE_TEXTURE, &oldActiveTexture);
+        glActiveTexture(GL_TEXTURE0);
+        glGetIntegerv(GL_TEXTURE_BINDING_2D, &oldTextureBinding);
         glGenTextures(1, &g_frameTexture);
         glBindTexture(GL_TEXTURE_2D, g_frameTexture);
         glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
         glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
         glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
         glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
+        glBindTexture(GL_TEXTURE_2D, static_cast<GLuint>(oldTextureBinding));
+        glActiveTexture(static_cast<GLenum>(oldActiveTexture));
         return g_frameTexture != 0;
     }
 
@@ -103,6 +110,7 @@ namespace {
             -sx,  sy,  0.f, 1.f,
              sx,  sy,  1.f, 1.f
         };
+        // Client-side vertex arrays require no VBO to be bound in GLES2.
         glVertexAttribPointer(static_cast<GLuint>(g_position), 2, GL_FLOAT, GL_FALSE, 4 * sizeof(GLfloat), vertices);
         glVertexAttribPointer(static_cast<GLuint>(g_texCoord), 2, GL_FLOAT, GL_FALSE, 4 * sizeof(GLfloat), vertices + 2);
         glDrawArrays(GL_TRIANGLE_STRIP, 0, 4);
@@ -117,14 +125,26 @@ namespace {
         const int width = viewport[2], height = viewport[3];
         if (width < 2 || height < 2) return;
 
+        GLint oldActiveTexture = GL_TEXTURE0;
+        GLint oldTexture0Binding = 0;
+        glGetIntegerv(GL_ACTIVE_TEXTURE, &oldActiveTexture);
+        glActiveTexture(GL_TEXTURE0);
+        glGetIntegerv(GL_TEXTURE_BINDING_2D, &oldTexture0Binding);
         glBindTexture(GL_TEXTURE_2D, g_frameTexture);
         if (width != g_textureWidth || height != g_textureHeight) {
             glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA, width, height, 0, GL_RGBA, GL_UNSIGNED_BYTE, nullptr);
             g_textureWidth = width;
             g_textureHeight = height;
         }
-        // Capture the already-rendered frame once. The game scene is never updated or visited twice.
+        // Do not clear the game's frame unless the framebuffer copy succeeded.
+        while (glGetError() != GL_NO_ERROR) {}
         glCopyTexSubImage2D(GL_TEXTURE_2D, 0, 0, 0, viewport[0], viewport[1], width, height);
+        if (glGetError() != GL_NO_ERROR) {
+            glBindTexture(GL_TEXTURE_2D, static_cast<GLuint>(oldTexture0Binding));
+            glActiveTexture(static_cast<GLenum>(oldActiveTexture));
+            log::warn("GD Dual: framebuffer capture failed; original frame left untouched.");
+            return;
+        }
 
         const bool landscape = width >= height;
         const int firstWidth = landscape ? width / 2 : width;
@@ -134,10 +154,12 @@ namespace {
         const float imageAspect = static_cast<float>(width) / static_cast<float>(height);
         const float panelAspect = static_cast<float>(firstWidth) / static_cast<float>(firstHeight);
 
-        GLint oldProgram = 0, oldTexture = 0, oldArrayBuffer = 0;
+        GLint oldProgram = 0, oldArrayBuffer = 0;
+        GLint oldClearColor[4] = {0, 0, 0, 0};
         glGetIntegerv(GL_CURRENT_PROGRAM, &oldProgram);
-        glGetIntegerv(GL_TEXTURE_BINDING_2D, &oldTexture);
         glGetIntegerv(GL_ARRAY_BUFFER_BINDING, &oldArrayBuffer);
+        GLfloat clearColor[4] = {0.f, 0.f, 0.f, 0.f};
+        glGetFloatv(GL_COLOR_CLEAR_VALUE, clearColor);
         const GLboolean blend = glIsEnabled(GL_BLEND);
         const GLboolean depth = glIsEnabled(GL_DEPTH_TEST);
         const GLboolean scissor = glIsEnabled(GL_SCISSOR_TEST);
@@ -148,8 +170,9 @@ namespace {
         glClearColor(0.f, 0.f, 0.f, 1.f);
         glClear(GL_COLOR_BUFFER_BIT);
         glUseProgram(g_program);
-        glActiveTexture(GL_TEXTURE0);
         glBindTexture(GL_TEXTURE_2D, g_frameTexture);
+        // Use client-side arrays explicitly; retaining the game's VBO makes stack pointers invalid.
+        glBindBuffer(GL_ARRAY_BUFFER, 0);
         glUniform1i(g_sampler, 0);
         glEnableVertexAttribArray(static_cast<GLuint>(g_position));
         glEnableVertexAttribArray(static_cast<GLuint>(g_texCoord));
@@ -169,8 +192,10 @@ namespace {
         glDisableVertexAttribArray(static_cast<GLuint>(g_position));
         glDisableVertexAttribArray(static_cast<GLuint>(g_texCoord));
         glUseProgram(static_cast<GLuint>(oldProgram));
-        glBindTexture(GL_TEXTURE_2D, static_cast<GLuint>(oldTexture));
         glBindBuffer(GL_ARRAY_BUFFER, static_cast<GLuint>(oldArrayBuffer));
+        glBindTexture(GL_TEXTURE_2D, static_cast<GLuint>(oldTexture0Binding));
+        glActiveTexture(static_cast<GLenum>(oldActiveTexture));
+        glClearColor(clearColor[0], clearColor[1], clearColor[2], clearColor[3]);
         glViewport(viewport[0], viewport[1], width, height);
         if (blend) glEnable(GL_BLEND); else glDisable(GL_BLEND);
         if (depth) glEnable(GL_DEPTH_TEST); else glDisable(GL_DEPTH_TEST);
