@@ -3,7 +3,7 @@
 #ifdef GEODE_IS_ANDROID
 #include <Geode/utils/AndroidEvent.hpp>
 #include <Geode/modify/CCDirector.hpp>
-#include <Geode/cocos/platform/CCEGLView.hpp>
+#include <Geode/cocos/platform/CCEGLView.h>
 #include <GLES2/gl2.h>
 #include <algorithm>
 #include <unordered_map>
