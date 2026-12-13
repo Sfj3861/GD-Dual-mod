@@ -1,18 +1,28 @@
 #include <Geode/Geode.hpp>
+#include <Geode/modify/CCDirector.hpp>
 
 using namespace geode::prelude;
 
-// The experimental global framebuffer renderer has been disabled.
-//
-// On Geometry Dash 2.2091 Android, the previous post-draw hook could leave
-// the game's presented frame black. Until the Android presentation pipeline
-// is verified, GD Dual deliberately does not hook CCDirector::drawScene,
-// alter the framebuffer, or intercept touch input.
-//
-// This keeps the original Geometry Dash rendering and controls untouched.
-// The split-screen and touch adaptation settings remain available in the
-// configuration, but they are intentionally inactive in this safety build.
+// Fase de diagnostico del punto de presentacion Android.
+// El metodo original se ejecuta exactamente una vez. No se toca el framebuffer,
+// no se cambia el viewport, no se limpia la pantalla y no se intercepta el tacto.
+// Esta prueba confirma que el hook post-draw se ejecuta sin alterar la imagen.
+class $modify(GDDualPresentationProbe, CCDirector) {
+    void drawScene() {
+        CCDirector::drawScene();
+
+        static bool reported = false;
+        if (!reported) {
+            reported = true;
+            log::info(
+                "GD Dual: hook post-draw de CCDirector::drawScene activo. "
+                "El frame original se ha ejecutado una sola vez; "
+                "composicion dividida aun desactivada."
+            );
+        }
+    }
+};
 
 $on_mod(Loaded) {
-    log::info("GD Dual: modo seguro activo; renderizado y entrada originales preservados.");
+    log::info("GD Dual: sonda segura del punto de presentacion cargada.");
 }
