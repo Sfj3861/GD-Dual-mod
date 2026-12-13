@@ -152,7 +152,7 @@ namespace {
 
 $on_mod(Loaded) {
 #ifdef GEODE_IS_ANDROID
-    g_androidTouchListener = AndroidRichInputEvent().listen(routeAndroidTouch, Priority::VeryHigh);
+    g_androidTouchListener = AndroidRichInputEvent().listen(routeAndroidTouch, Priority::VeryEarly);
     log::info("GD Dual: Android touch phases are connected; adaptation waits for the split renderer.");
 #else
     log::info("GD Dual loaded. Android touch adaptation is unavailable on this platform.");
