@@ -32,6 +32,7 @@ bool SecondarySimulation::load(std::string_view decodedLevel,
     m_config = config;
     m_objects.clear();
     m_state = {};
+    m_levelEndX = 3000.f;
     m_accumulator = 0.f;
     m_jumpHeld = false;
     m_jumpQueued = false;
