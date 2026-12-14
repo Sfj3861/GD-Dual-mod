@@ -14,8 +14,8 @@ int main() {
     ));
     sharedInput.setJumpHeld(true);
     sharedInput.update(.1f);
-    assert(sharedInput.first().snapshot().playerY >
-           sharedInput.second().snapshot().grounded ? 0.f : -1.f);
+    assert(!sharedInput.first().snapshot().grounded);
+    assert(sharedInput.first().snapshot().playerY > 120.f);
     assert(std::fabs(sharedInput.first().snapshot().playerY -
                      sharedInput.second().snapshot().playerY) < .001f);
 
