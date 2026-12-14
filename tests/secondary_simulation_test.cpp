@@ -25,7 +25,7 @@ int main() {
         "1,999,2,900,3,900;",
         "1,8,2,120,3,120;"
     ));
-    independentDeath.update(.5f);
+    for (int i = 0; i < 10; ++i) independentDeath.update(.05f);
     assert(!independentDeath.first().snapshot().dead);
     assert(independentDeath.second().snapshot().dead);
     assert(independentDeath.first().snapshot().elapsed >
