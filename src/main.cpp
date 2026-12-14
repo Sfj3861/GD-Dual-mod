@@ -174,12 +174,12 @@ void restoreAttribute(GLuint index, const AttributeState& state) {
     else glDisableVertexAttribArray(index);
 }
 
-void drawPanel(float left, float right) {
+void drawPanel(float left, float bottom, float right, float top) {
     const GLfloat vertices[] = {
-        left,  -1.f, 0.f, 0.f,
-        right, -1.f, 1.f, 0.f,
-        left,   1.f, 0.f, 1.f,
-        right,  1.f, 1.f, 1.f
+        left,  bottom, 0.f, 0.f,
+        right, bottom, 1.f, 0.f,
+        left,  top,    0.f, 1.f,
+        right, top,    1.f, 1.f
     };
 
     glVertexAttribPointer(0, 2, GL_FLOAT, GL_FALSE, 4 * sizeof(GLfloat), vertices);
@@ -269,8 +269,13 @@ void composeSplitFrame() {
     glEnableVertexAttribArray(0);
     glEnableVertexAttribArray(1);
 
-    drawPanel(-1.f, 0.f);
-    drawPanel(0.f, 1.f);
+    if (width >= height) {
+        drawPanel(-1.f, -1.f, 0.f, 1.f);
+        drawPanel(0.f, -1.f, 1.f, 1.f);
+    } else {
+        drawPanel(-1.f, 0.f, 1.f, 1.f);
+        drawPanel(-1.f, -1.f, 1.f, 0.f);
+    }
 
     // Restore every GL state touched by the compositor.
     restoreAttribute(0, oldPosition);
