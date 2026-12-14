@@ -73,3 +73,26 @@ Se ha eliminado el compositor visual anterior. La version anterior copiaba el fr
 En los bindings Geode 2.2091, las declaraciones de `PlayLayer::create(GJGameLevel*, bool)` y `PlayLayer::init(GJGameLevel*, bool)` no incluyen una implementacion Android64. No se debe inventar una direccion ni llamar a esas funciones suponiendo que existen en Android: hacerlo podria provocar un cierre o corromper el estado global del juego.
 
 Por tanto, esta beta es una base limpia para medir el rendimiento de GD normal con el mod cargado, no una version con dos partidas. El siguiente paso de desarrollo requiere resolver de forma especifica la inicializacion Android64 de una segunda simulacion y aislar sus dependencias globales antes de añadir renderizado dual.
+
+
+## Cambio de estrategia para Android64
+
+La inspeccion directa de los bindings oficiales de Geode para 2.2091 permite concretar el bloqueo:
+- La implementacion inline de `PlayLayer::create(GJGameLevel*, bool)` esta condicionada a Windows.
+- `PlayLayer::init(GJGameLevel*, bool)` tiene direcciones para Windows, macOS e iOS, pero no para Android.
+- La implementacion Android de `PlayLayer.cpp` contiene funciones auxiliares concretas, pero no proporciona una fabrica ni un inicializador alternativo para crear una segunda partida.
+
+Esto descarta, por ahora, la via sencilla de crear un segundo `PlayLayer` usando la API publica de los bindings. No se debe intentar compensar llamando a direcciones de otras plataformas.
+
+### Ruta elegida
+
+La siguiente implementacion debe ser una **simulacion secundaria ligera dentro del mismo proceso**:
+1. Mantener el `PlayLayer` original como partida principal.
+2. Cargar los datos del nivel alternativo sin cambiar la escena activa.
+3. Construir una representacion secundaria propia, reutilizando recursos graficos compartidos cuando sea posible.
+4. Añadir progresivamente movimiento, colisiones y mecanicas necesarias.
+5. Dibujarla en un viewport separado y retransmitirle la entrada tactil.
+
+La primera prueba funcional sera cargar y representar un nivel alternativo distinto sin abrir otro proceso de GD. No se habilitara la segunda pantalla hasta que esa prueba sea real. La simulacion completa de triggers y fisica se desarrollara despues; no se afirmara que existe mientras solo se rendericen objetos estaticos.
+
+El codigo de arranque ahora registra la estrategia elegida y rechaza explicitamente la opcion de segunda pantalla si todavia no existe una simulacion independiente. No instala hooks por frame ni copia el framebuffer.
