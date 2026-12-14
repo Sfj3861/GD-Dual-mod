@@ -62,3 +62,14 @@ La referencia de Cocos2d-x consultada no demuestra por si sola que el binario de
 
 **Estado de esta investigacion:** se ha identificado el ciclo general y descartado el doble `drawScene()` como estrategia. Todavia no se ha implementado un viewport dual funcional ni se ha probado una division en el dispositivo.
 
+
+
+## Base de rendimiento (v0.2.0-beta.2)
+
+Se ha eliminado el compositor visual anterior. La version anterior copiaba el framebuffer completo a una textura y dibujaba dos copias de la misma imagen en cada frame; no era una segunda partida y añadía trabajo de GPU. La beta 0.2.0-beta.2 no instala ningun hook de renderizado por frame ni realiza copias del framebuffer. La opcion de segunda pantalla queda desactivada por defecto.
+
+### Restriccion tecnica confirmada
+
+En los bindings Geode 2.2091, las declaraciones de `PlayLayer::create(GJGameLevel*, bool)` y `PlayLayer::init(GJGameLevel*, bool)` no incluyen una implementacion Android64. No se debe inventar una direccion ni llamar a esas funciones suponiendo que existen en Android: hacerlo podria provocar un cierre o corromper el estado global del juego.
+
+Por tanto, esta beta es una base limpia para medir el rendimiento de GD normal con el mod cargado, no una version con dos partidas. El siguiente paso de desarrollo requiere resolver de forma especifica la inicializacion Android64 de una segunda simulacion y aislar sus dependencias globales antes de añadir renderizado dual.
