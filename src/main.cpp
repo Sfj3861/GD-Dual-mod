@@ -1,14 +1,11 @@
 #include <Geode/Geode.hpp>
+#include "dual/SecondarySimulation.hpp"
 
 using namespace geode::prelude;
 
-// GD Dual must not create a second Geometry Dash process or pretend that a
-// mirrored framebuffer is a second game. Android 2.2091 does not expose the
-// stock PlayLayer factory/initializer through the generated bindings, so the
-// secondary side must be implemented as an in-process lightweight runtime.
-//
-// Until that runtime can load, update and render its own level safely, keep
-// the normal GD render loop completely untouched.
+// Compile-time guard: the independent simulation pair must remain part of
+// the Android build even while the engine bridge is being developed.
+static_assert(sizeof(gddual::DualSimulationPair) > 0);
 
 $on_mod(Loaded) {
     const bool enabled = Mod::get()->getSettingValue<bool>("activate");
@@ -16,16 +13,21 @@ $on_mod(Loaded) {
 
     log::info("GD Dual loaded (Android64 / GD 2.2091).");
     log::info("Activation setting: {}", enabled ? "enabled" : "disabled");
+    log::info(
+        "Independent simulation core: compiled (two isolated states, "
+        "fixed-step update, shared jump input)."
+    );
 
     if (secondView) {
         log::warn(
-            "Second view was requested, but no independent Android simulation "
-            "is available yet. Refusing to draw a visual mirror."
+            "Second view requested, but the prototype is not connected to "
+            "Geometry Dash level loading, rendering, or touch hooks yet. "
+            "No visual mirror will be drawn."
         );
     }
 
     log::info(
-        "Runtime strategy: one GD process, one normal engine loop, "
-        "shared assets where safe, and a lightweight secondary simulation."
+        "Runtime: one GD process. The secondary simulation owns separate "
+        "player, clock, camera, collision, death, and completion state."
     );
 }
