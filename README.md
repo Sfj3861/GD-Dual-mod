@@ -96,3 +96,24 @@ La siguiente implementacion debe ser una **simulacion secundaria ligera dentro d
 La primera prueba funcional sera cargar y representar un nivel alternativo distinto sin abrir otro proceso de GD. No se habilitara la segunda pantalla hasta que esa prueba sea real. La simulacion completa de triggers y fisica se desarrollara despues; no se afirmara que existe mientras solo se rendericen objetos estaticos.
 
 El codigo de arranque ahora registra la estrategia elegida y rechaza explicitamente la opcion de segunda pantalla si todavia no existe una simulacion independiente. No instala hooks por frame ni copia el framebuffer.
+
+
+## Prototipo de simulacion independiente (14-12-2026)
+
+Se ha añadido `src/dual/SecondarySimulation.hpp/.cpp`, una primera implementacion de dos estados de gameplay aislados dentro del mismo proceso:
+- Cada simulacion mantiene su propio jugador, velocidad vertical, reloj, camara, progreso, colisiones, muerte y finalizacion.
+- `DualSimulationPair` distribuye la misma entrada de salto a ambos estados, pero no comparte sus resultados ni su fisica.
+- La actualizacion usa paso fijo de 1/120 s y limita el tiempo acumulado tras pausas.
+- El parser inicial acepta la cadena de objetos de un nivel **ya descomprimida** y reconoce bloques estandar (ID 1), pinchos (IDs 8 y 39) y sierras (ID 88).
+
+**Limites importantes de este prototipo:** aun no interpreta la cadena comprimida/base64 que almacena Geometry Dash; tampoco implementa triggers, portales, orbes, pads, modos de juego, dual mode, efectos, musica, objetos personalizados ni renderizado. Todavia no esta conectado al ciclo de juego de GD ni a la descarga/seleccion de la segunda ID. Por tanto, esto es un nucleo de simulacion aislado que ya puede mantener dos estados distintos, no una version jugable de dos niveles dentro de Geometry Dash.
+
+### Siguiente integracion necesaria
+
+1. Resolver con el binario Android64 2.2091 la ruta segura para obtener los datos decodificados del nivel alternativo.
+2. Conectar la descarga y el ciclo de vida del nivel alternativo sin reemplazar el `PlayLayer` principal.
+3. Completar colisiones y mecanicas de GD, empezando por cubo y objetos basicos.
+4. Crear el renderizador del segundo viewport y enlazar la entrada tactil compartida.
+5. Probar en dispositivo y medir rendimiento antes de activar `second_view`.
+
+La opcion de segunda pantalla sigue siendo experimental y no se presenta como funcional mientras falten esos puentes.
