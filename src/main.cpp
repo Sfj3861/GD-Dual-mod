@@ -2,20 +2,30 @@
 
 using namespace geode::prelude;
 
-// Performance-first baseline.
+// GD Dual must not create a second Geometry Dash process or pretend that a
+// mirrored framebuffer is a second game. Android 2.2091 does not expose the
+// stock PlayLayer factory/initializer through the generated bindings, so the
+// secondary side must be implemented as an in-process lightweight runtime.
 //
-// The previous implementation copied the complete framebuffer to a texture
-// every frame and drew that same image twice. It was only a visual mirror,
-// not a second gameplay simulation, and it added GPU bandwidth + draw calls.
-// Keep the render loop untouched until a genuine secondary simulation exists.
+// Until that runtime can load, update and render its own level safely, keep
+// the normal GD render loop completely untouched.
 
 $on_mod(Loaded) {
+    const bool enabled = Mod::get()->getSettingValue<bool>("activate");
+    const bool secondView = Mod::get()->getSettingValue<bool>("second_view");
+
+    log::info("GD Dual loaded (Android64 / GD 2.2091).");
+    log::info("Activation setting: {}", enabled ? "enabled" : "disabled");
+
+    if (secondView) {
+        log::warn(
+            "Second view was requested, but no independent Android simulation "
+            "is available yet. Refusing to draw a visual mirror."
+        );
+    }
+
     log::info(
-        "GD Dual: performance-first baseline loaded. "
-        "No per-frame rendering hook or framebuffer copy is active."
-    );
-    log::warn(
-        "GD Dual: independent Android PlayLayer creation is not implemented; "
-        "the visual mirror has deliberately been removed."
+        "Runtime strategy: one GD process, one normal engine loop, "
+        "shared assets where safe, and a lightweight secondary simulation."
     );
 }
