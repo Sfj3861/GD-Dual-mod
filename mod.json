@@ -5,7 +5,7 @@
   },
   "id": "sfj3861.gddual",
   "name": "GD Dual (experimental)",
-  "version": "v0.2.0-beta.1",
+  "version": "v0.2.0-beta.2",
   "developer": "Sfj3861",
   "description": "Mod experimental de Geometry Dash para Android.",
   "tags": [
@@ -20,10 +20,10 @@
       "default": true
     },
     "second_view": {
-      "name": "Mostrar segunda pantalla",
-      "description": "Muestra la division de pantalla.",
+      "name": "Mostrar segunda pantalla (experimental)",
+      "description": "Desactivado hasta disponer de una segunda simulacion real.",
       "type": "bool",
-      "default": true
+      "default": false
     },
     "origen_01": {
       "name": "Pareja 1 - ID de origen",
