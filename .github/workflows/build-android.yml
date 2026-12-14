@@ -17,6 +17,11 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
+      - name: Test independent simulation core
+        run: |
+          c++ -std=c++23 -Isrc tests/secondary_simulation_test.cpp src/dual/SecondarySimulation.cpp -o /tmp/gddual-sim-test
+          /tmp/gddual-sim-test
+
       - name: Build Android64 Geode mod
         id: build
         uses: geode-sdk/build-geode-mod@main
