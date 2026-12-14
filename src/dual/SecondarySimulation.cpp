@@ -10,13 +10,12 @@ namespace gddual {
 namespace {
 
 constexpr float kFixedStep = 1.f / 120.f;
-constexpr float kHalfPlayer = 15.f;
 
 bool readNumber(std::string_view value, float& output) {
     std::string copy(value);
     char* end = nullptr;
     output = std::strtof(copy.c_str(), &end);
-    return end != copy.c_str() && *end == '\\0' && std::isfinite(output);
+    return end != copy.c_str() && *end == '\0' && std::isfinite(output);
 }
 
 bool readInt(std::string_view value, int& output) {
