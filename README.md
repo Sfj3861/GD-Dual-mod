@@ -106,6 +106,18 @@ La primera prueba funcional sera cargar y representar un nivel alternativo disti
 El codigo de arranque ahora registra la estrategia elegida y rechaza explicitamente la opcion de segunda pantalla si todavia no existe una simulacion independiente. No instala hooks por frame ni copia el framebuffer.
 
 
+
+## Renderizador secundario Cocos2d (beta experimental)
+
+Se ha añadido `SecondaryRenderBridge` y un nodo Cocos2d persistente en el notification node del director:
+- Lee directamente el segundo estado de `DualSimulationPair`; no copia el framebuffer ni visita la escena activa por segunda vez.
+- Avanza el par de simulaciones una vez por actualización del nodo y dibuja el jugador, bloques y hazards que reconoce el prototipo.
+- Aplica `clone_scale` como escala uniforme del nodo completo, centrada en la ventana.
+- Dibuja el estado de muerte/finalización de la simulación secundaria de forma independiente.
+- La entrada compartida se expone mediante `SecondaryRenderBridge::setJumpHeld`.
+
+**Límite de integración actual:** `loadDecodedLevels(original, clone)` requiere que otro componente le entregue las dos cadenas de objetos ya decodificadas. La descarga/decodificación del nivel alternativo y los hooks de entrada táctil todavía no llaman a ese puente. Por ello, instalar el nodo no muestra una segunda partida automáticamente y esta versión no debe considerarse aún una experiencia dual jugable. El renderizador representa geometría simplificada del subconjunto que actualmente entiende `SecondarySimulation`, no todos los objetos/efectos de Geometry Dash.
+
 ## Prototipo de simulacion independiente (14-12-2026)
 
 Se ha añadido `src/dual/SecondarySimulation.hpp/.cpp`, una primera implementacion de dos estados de gameplay aislados dentro del mismo proceso:
