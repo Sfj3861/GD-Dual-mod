@@ -10,9 +10,12 @@ static_assert(sizeof(gddual::DualSimulationPair) > 0);
 $on_mod(Loaded) {
     const bool enabled = Mod::get()->getSettingValue<bool>("activate");
     const bool secondView = Mod::get()->getSettingValue<bool>("second_view");
+    const int originalScale = Mod::get()->getSettingValue<int>("original_scale");
+    const int cloneScale = Mod::get()->getSettingValue<int>("clone_scale");
 
     log::info("GD Dual loaded (Android64 / GD 2.2091).");
     log::info("Activation setting: {}", enabled ? "enabled" : "disabled");
+    log::info("Configured uniform render scales: original={}%, clone={}%.", originalScale, cloneScale);
     log::info(
         "Independent simulation core: compiled (two isolated states, "
         "fixed-step update, shared jump input)."
