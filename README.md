@@ -23,6 +23,14 @@ No se debe implementar como una division dibujada dentro del area de un nivel ni
 
 Esto es un requisito de diseño pendiente, no una funcion que la version actual ya cumpla.
 
+## Escalado visual 20/80
+
+La configuración objetivo es **escala uniforme del 20% para la partida original y del 80% para la partida clon**. Estos porcentajes describen el tamaño de representación de cada partida respecto a su tamaño de referencia; **no** son porcentajes de ancho, columnas ni reparto del espacio de pantalla.
+
+Los ajustes `original_scale` y `clone_scale` guardan esos valores por separado y permiten modificarlos. El valor predeterminado es 20/80. Cuando exista el renderizador dual, cada partida deberá escalarse uniformemente alrededor de su propio centro y adaptar su cámara/área visible para evitar deformar la relación de aspecto.
+
+**Estado:** los valores ya se guardan y se leen al iniciar el mod, pero todavía no se aplican a un viewport real: el renderizador secundario sigue sin estar conectado a Geometry Dash. No se debe interpretar esta configuración como escalado visual ya funcional dentro del juego.
+
 ## Estado real
 **La funcionalidad principal todavia no esta implementada.** Esta rama no debe considerarse una version jugable de GD Dual.
 
