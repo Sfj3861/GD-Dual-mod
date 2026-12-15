@@ -5,7 +5,7 @@
   },
   "id": "sfj3861.gddual",
   "name": "GD Dual (experimental)",
-  "version": "v0.2.0-beta.2",
+  "version": "v0.2.0-beta.3",
   "developer": "Sfj3861",
   "description": "Mod experimental de Geometry Dash para Android.",
   "tags": [
@@ -516,6 +516,22 @@
       "description": "Adapta los toques a cada mitad cuando la division de pantalla este activa.",
       "type": "bool",
       "default": true
+    },
+    "original_scale": {
+      "name": "Escala de la partida original",
+      "description": "Escala visual uniforme de la partida original respecto a su tamaño de referencia (20% por defecto). No representa el ancho de pantalla.",
+      "type": "int",
+      "default": 20,
+      "min": 10,
+      "max": 100
+    },
+    "clone_scale": {
+      "name": "Escala de la partida clon",
+      "description": "Escala visual uniforme de la partida clon respecto a su tamaño de referencia (80% por defecto). No representa el ancho de pantalla.",
+      "type": "int",
+      "default": 80,
+      "min": 10,
+      "max": 150
     }
   }
 }
